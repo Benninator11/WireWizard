@@ -233,7 +233,7 @@
       roomCode = code;
       peer = new Peer(undefined, { debug: 0 });
       peer.on('open', () => {
-        hostConnection = peer.connect(PEER_PREFIX + code.toLowerCase(), { reliable: true, serialization: 'json' });
+        hostConnection = peer.connect(PEER_PREFIX + code.toLowerCase(), { reliable: true });
         openDataConnection(hostConnection);
       });
       peer.on('error', reportPeerError);
