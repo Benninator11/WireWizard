@@ -1,5 +1,5 @@
-const CACHE = 'wirewizard-pwa-v5';
-const CORE = ['./', './index.html', './server.html', './wire.html', './manifest.json', './hardware-data.json'];
+const CACHE = 'wirewizard-pwa-v6';
+const CORE = ['./', './index.html', './server.html', './wire.html', './planner-enhancements.js', './manifest.json', './hardware-data.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
