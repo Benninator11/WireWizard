@@ -42,7 +42,7 @@
     '.ww-mp-status{width:7px;height:7px;border-radius:50%;background:#9ca3af}',
     '.ww-mp[data-connected="true"] .ww-mp-status{background:#16a34a}',
     '.ww-mp-panel{position:absolute;right:0;top:calc(100% + 7px);width:min(310px,calc(100vw - 24px));padding:12px;border:1px solid var(--border,#d8deea);border-radius:11px;background:var(--panel,#fff);color:var(--text,#1d2735);box-shadow:0 12px 32px #0002;display:grid;gap:10px;z-index:9999}',
-    '.ww-mp-panel button,.ww-cable-menu button{min-height:32px;padding:6px 9px;border:1px solid var(--border,#d8deea);border-radius:7px;background:var(--panel-soft,#f5f7fb);color:var(--text,#1d2735);font:600 12px inherit;cursor:pointer}',
+    '.ww-mp-panel button,.ww-cable-menu button{min-height:32px;padding:6px 9px;border:1px solid var(--border,#d8deea);border-radius:7px;background:var(--panel-soft,#f5f7fb);color:var(--text,#1d2735);font:600 12px Arial,sans-serif;cursor:pointer}',
     '.ww-mp-panel button.primary{background:var(--primary,#316be8);border-color:var(--primary,#316be8);color:#fff}',
     '.ww-mp-row{display:flex;align-items:center;gap:7px;min-width:0}',
     '.ww-mp-row>*{min-width:0}',
@@ -279,6 +279,7 @@
 
   function applyProject(project) {
     if (!project || !Array.isArray(project.devices) || !Array.isArray(project.cables)) return;
+    closeCableMenu();
     applyingRemote = true;
     try {
       if (!hostMode) syncedFromHost = true;
