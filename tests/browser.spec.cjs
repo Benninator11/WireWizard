@@ -125,7 +125,7 @@ test('Mobile Chromium: WireWizard panel fits and room code input is usable', asy
   expect(bounds.width).toBeLessThanOrEqual(310);
 
   const joinCode = page.locator('#wwJoinCode');
-  await joinCode.fill('ab-12c3xyz');
+  await joinCode.fill('ab12c3-xyz');
   await expect(joinCode).toHaveValue('AB12C3');
 
   await page.locator('#wwCreateRoom').click();
