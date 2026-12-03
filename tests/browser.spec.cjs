@@ -79,6 +79,7 @@ test('Desktop Chromium: ServerWizard undo, multiplayer and cable menu', async ({
     path.setAttribute('stroke-width', '4');
     path.setAttribute('class', 'cable-path');
     path.dataset.cableId = 'browser-test-cable';
+    path.style.pointerEvents = 'auto';
     document.getElementById('cableLayer').appendChild(path);
   });
 
