@@ -104,6 +104,27 @@ test('Desktop Chromium: ServerWizard undo, multiplayer and cable menu', async ({
     const cable = state.cables.get('browser-test-cable');
     return cable && [cable.shape, cable.width, cable.label];
   })).toEqual(['orthogonal', 7, 'Core link']);
+  // Ten repeatable edit/undo debug rounds against the real browser app.
+  for (let round = 0; round < 10; round += 1) {
+    const before = await page.evaluate(() => {
+      const cable = state.cables.get('browser-test-cable');
+      return { color: cable.color, width: cable.width, shape: cable.shape, label: cable.label };
+    });
+    await page.evaluate(roundNumber => {
+      const cable = state.cables.get('browser-test-cable');
+      cable.color = roundNumber % 2 ? '#0f766e' : '#7c3aed';
+      cable.width = roundNumber % 12 + 1;
+      cable.shape = roundNumber % 2 ? 'straight' : 'curve';
+      cable.label = 'Debug ' + (roundNumber + 1);
+      saveState();
+    }, round);
+    await expect(undo).toBeEnabled();
+    await undo.click();
+    await expect.poll(() => page.evaluate(() => {
+      const cable = state.cables.get('browser-test-cable');
+      return { color: cable.color, width: cable.width, shape: cable.shape, label: cable.label };
+    })).toEqual(before);
+  }
 });
 
 test('Mobile Chromium: WireWizard panel fits and room code input is usable', async ({ page }) => {
