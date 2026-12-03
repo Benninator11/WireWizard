@@ -14,6 +14,7 @@
   let hostMode = false;
   let roomCode = '';
   let hostConnection = null;
+  let syncedFromHost = false;
   const connections = new Map();
 
   const language = (de, en) => state.lang === 'en' ? en : de;
@@ -160,6 +161,11 @@
     connection.on('data', message => {
       if (!message || message.type !== 'project' || !message.project) return;
       if (hostMode) {
+        if (JSON.stringify(message.project) !== lastSnapshot && lastSnapshot) {
+          undoHistory.push(lastSnapshot);
+          if (undoHistory.length > MAX_HISTORY) undoHistory.shift();
+          updateUndoButton();
+        }
         applyProject(message.project);
         broadcastProject(connection);
       } else {
@@ -186,7 +192,7 @@
       connections.forEach(connection => {
         if (connection !== exceptConnection) sendTo(connection, message);
       });
-    } else {
+    } else if (syncedFromHost) {
       sendTo(hostConnection, message);
     }
   }
@@ -197,6 +203,7 @@
     try {
       await loadPeerJS();
       hostMode = true;
+      syncedFromHost = true;
       roomCode = makeCode();
       const roomRow = document.getElementById('wwRoomCodeRow');
       document.getElementById('wwRoomCode').textContent = roomCode;
@@ -222,6 +229,7 @@
     try {
       await loadPeerJS();
       hostMode = false;
+      syncedFromHost = false;
       roomCode = code;
       peer = new Peer(undefined, { debug: 0 });
       peer.on('open', () => {
@@ -249,6 +257,7 @@
     }
     peer = null;
     hostMode = false;
+    syncedFromHost = false;
     roomCode = '';
     const row = document.getElementById('wwRoomCodeRow');
     if (row) row.hidden = true;
@@ -272,6 +281,7 @@
     if (!project || !Array.isArray(project.devices) || !Array.isArray(project.cables)) return;
     applyingRemote = true;
     try {
+      if (!hostMode) syncedFromHost = true;
       state.lang = project.lang === 'en' ? 'en' : 'de';
       state.theme = project.theme === 'dark' ? 'dark' : 'light';
       state.zoom = Number.isFinite(Number(project.zoom)) ? clamp(Number(project.zoom), MIN_ZOOM, MAX_ZOOM) : 1;
@@ -290,15 +300,6 @@
     } finally {
       applyingRemote = false;
     }
-  }
-
-  function undoLastChange() {
-    if (!undoHistory.length) return;
-    const previous = undoHistory.pop();
-    const project = JSON.parse(previous);
-    applyProject(project);
-    updateUndoButton();
-    broadcastProject();
   }
 
   function decorateCablePaths() {
@@ -433,7 +434,7 @@
     baseSaveState();
     lastSnapshot = serialize();
     updateUndoButton();
-    if (!applyingRemote && peer) broadcastProject();
+    if (!applyingRemote && peer && (hostMode || syncedFromHost)) broadcastProject();
   };
 
   const baseRender = render;
