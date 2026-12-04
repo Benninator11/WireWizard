@@ -160,3 +160,18 @@ test('App entry: enhancements load inside the main iframe', async ({ page }) => 
   await expect(planner.locator('#wwUndoButton')).toBeVisible();
   await expect(planner.locator('#wwMultiplayerPanel')).toBeVisible();
 });
+
+test('Multiplayer panel stays inside the viewport on tablet widths', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 900 });
+  await page.goto('/wire.html');
+  const panel = page.locator('#wwMultiplayerPanel');
+  await expect(panel).toBeVisible();
+  await panel.locator('summary').click();
+  const box = page.locator('.ww-mp-panel');
+  await expect(box).toBeVisible();
+  const rect = await box.boundingBox();
+  expect(rect.x).toBeGreaterThanOrEqual(0);
+  expect(rect.y).toBeGreaterThanOrEqual(0);
+  expect(rect.x + rect.width).toBeLessThanOrEqual(820);
+  expect(rect.y + rect.height).toBeLessThanOrEqual(900);
+});
