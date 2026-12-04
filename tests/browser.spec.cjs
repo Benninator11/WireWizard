@@ -175,3 +175,18 @@ test('Multiplayer panel stays inside the viewport on tablet widths', async ({ pa
   expect(rect.x + rect.width).toBeLessThanOrEqual(820);
   expect(rect.y + rect.height).toBeLessThanOrEqual(900);
 });
+
+test('Multiplayer flyout opens on the right side of the work area', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 1000 });
+  await page.goto('/server.html');
+  const toggle = page.locator('#wwMultiplayerPanel > summary');
+  await toggle.click();
+  const flyout = page.locator('#wwMultiplayerFlyout');
+  await expect(flyout).toBeVisible();
+  const rect = await flyout.boundingBox();
+  expect(rect.x).toBeGreaterThan(800);
+  expect(rect.x + rect.width).toBeLessThanOrEqual(1400);
+  expect(rect.y).toBeGreaterThan(100);
+  await page.locator('#wwCloseMp').click();
+  await expect(flyout).toBeHidden();
+});
