@@ -42,7 +42,7 @@
     '.ww-mp[data-connected="true"] .ww-mp-status{background:#16a34a}',
     '.ww-mp:not([open])>.ww-mp-panel{display:none}',
     '.ww-mp-panel[hidden]{display:none}',
-    '.ww-mp-panel{position:absolute;left:auto;right:16px;top:16px;width:min(310px,calc(100vw - 32px));max-height:calc(100% - 32px);overflow:auto;padding:12px;border:1px solid var(--border,#d8deea);border-radius:11px;background:var(--panel,#fff);color:var(--text,#1d2735);box-shadow:0 12px 32px #0003;display:grid;gap:10px;z-index:99999}',
+    '.ww-mp-panel{position:fixed;left:auto;right:18px;top:28vh;width:min(320px,calc(100vw - 28px));max-height:calc(100dvh - 170px);overflow:auto;padding:12px;border:1px solid var(--border,#d8deea);border-radius:11px;background:var(--panel,#fff);color:var(--text,#1d2735);box-shadow:0 12px 32px #0003;display:grid;gap:10px;z-index:99999}',
     '.ww-mp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700}',
     '.ww-mp-head button{width:30px;min-width:30px;padding:0;font-size:18px}',
     '.ww-mp-panel button,.ww-cable-menu button{min-height:32px;padding:6px 9px;border:1px solid var(--border,#d8deea);border-radius:7px;background:var(--panel-soft,#f5f7fb);color:var(--text,#1d2735);font:600 12px Arial,sans-serif;cursor:pointer}',
@@ -95,19 +95,19 @@
       '</div>';
     right.insertBefore(panel, undo.nextSibling);
     const flyout = panel.querySelector('.ww-mp-panel');
-    const workspace = document.querySelector('.canvas-shell');
-    if (workspace) {
-      workspace.style.position = 'relative';
-      workspace.appendChild(flyout);
-    } else document.body.appendChild(flyout);
+    // Keep the flyout out of the toolbar/sidebar layout and pin it to the viewport.
+    document.body.appendChild(flyout);
     const placePanel = () => {
       if (!panel.open) return;
       flyout.hidden = false;
-      flyout.style.position = 'absolute';
-      flyout.style.left = 'auto';
-      flyout.style.right = '16px';
-      flyout.style.top = '16px';
-      flyout.style.maxHeight = 'calc(100% - 32px)';
+      flyout.style.setProperty('position', 'fixed', 'important');
+      flyout.style.setProperty('left', 'auto', 'important');
+      flyout.style.setProperty('right', '18px', 'important');
+      flyout.style.setProperty('top', '28vh', 'important');
+      flyout.style.setProperty('width', 'min(320px, calc(100vw - 28px))', 'important');
+      flyout.style.setProperty('max-height', 'calc(100dvh - 170px)', 'important');
+      flyout.style.setProperty('overflow', 'auto', 'important');
+      flyout.style.setProperty('z-index', '999999', 'important');
     };
     panel.addEventListener('toggle', () => { flyout.hidden = !panel.open; placePanel(); });
     document.getElementById('wwCloseMp').addEventListener('click', () => { panel.open = false; flyout.hidden = true; });
