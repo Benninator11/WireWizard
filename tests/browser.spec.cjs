@@ -153,3 +153,10 @@ test('Mobile Chromium: WireWizard panel fits and room code input is usable', asy
   await expect(page.locator('#wwRoomCodeRow')).toBeVisible();
   await expect(page.locator('#wwRoomCode')).toHaveText(/^[A-Z0-9]{6}$/);
 });
+test('App entry: enhancements load inside the main iframe', async ({ page }) => {
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await page.goto('/');
+  const planner = page.frameLocator('#planner');
+  await expect(planner.locator('#wwUndoButton')).toBeVisible();
+  await expect(planner.locator('#wwMultiplayerPanel')).toBeVisible();
+});
