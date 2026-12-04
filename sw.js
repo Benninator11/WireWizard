@@ -1,4 +1,4 @@
-const CACHE = 'wirewizard-pwa-v8';
+const CACHE = 'wirewizard-pwa-v9';
 const CORE = ['./', './index.html', './server.html', './wire.html', './planner-enhancements.js', './manifest.json', './hardware-data.json'];
 
 self.addEventListener('install', (event) => {
