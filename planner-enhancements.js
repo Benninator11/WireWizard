@@ -1,8 +1,7 @@
 (() => {
   'use strict';
 
-  if (window.__wireWizardEnhancementsLoaded) return;
-  window.__wireWizardEnhancementsLoaded = true;
+  if (window.__wireWizardEnhancementsReady) return;
 
   const MAX_HISTORY = 80;
   const PEER_PREFIX = 'ww-';
@@ -466,4 +465,5 @@
   });
 
   init();
+  window.__wireWizardEnhancementsReady = true;
 })();
