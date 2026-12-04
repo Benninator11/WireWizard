@@ -41,7 +41,10 @@
     '.ww-mp-status{width:7px;height:7px;border-radius:50%;background:#9ca3af}',
     '.ww-mp[data-connected="true"] .ww-mp-status{background:#16a34a}',
     '.ww-mp:not([open])>.ww-mp-panel{display:none}',
-    '.ww-mp-panel{position:fixed;left:8px;top:8px;right:auto;width:min(310px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:12px;border:1px solid var(--border,#d8deea);border-radius:11px;background:var(--panel,#fff);color:var(--text,#1d2735);box-shadow:0 12px 32px #0002;display:grid;gap:10px;z-index:99999}',
+    '.ww-mp-panel[hidden]{display:none}',
+    '.ww-mp-panel{position:fixed;left:auto;right:14px;top:32vh;width:min(330px,calc(100vw - 24px));max-height:calc(100dvh - 150px);overflow:auto;padding:12px;border:1px solid var(--border,#d8deea);border-radius:11px;background:var(--panel,#fff);color:var(--text,#1d2735);box-shadow:0 12px 32px #0003;display:grid;gap:10px;z-index:99999}',
+    '.ww-mp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700}',
+    '.ww-mp-head button{width:30px;min-width:30px;padding:0;font-size:18px}',
     '.ww-mp-panel button,.ww-cable-menu button{min-height:32px;padding:6px 9px;border:1px solid var(--border,#d8deea);border-radius:7px;background:var(--panel-soft,#f5f7fb);color:var(--text,#1d2735);font:600 12px Arial,sans-serif;cursor:pointer}',
     '.ww-mp-panel button.primary{background:var(--primary,#316be8);border-color:var(--primary,#316be8);color:#fff}',
     '.ww-mp-row{display:flex;align-items:center;gap:7px;min-width:0}',
@@ -81,7 +84,8 @@
     panel.id = 'wwMultiplayerPanel';
     panel.innerHTML =
       '<summary><span class="ww-mp-status"></span><span>Multiplayer</span></summary>' +
-      '<div class="ww-mp-panel">' +
+      '<div class="ww-mp-panel" id="wwMultiplayerFlyout" hidden>' +
+        '<div class="ww-mp-head"><span>Multiplayer</span><button type="button" id="wwCloseMp" aria-label="' + language('Schließen', 'Close') + '">×</button></div>' +
         '<div class="ww-mp-note">' + language('Teile das Projekt live mit anderen Geräten.', 'Share this project live with other devices.') + '</div>' +
         '<button type="button" class="primary" id="wwCreateRoom">' + language('Raum erstellen', 'Create room') + '</button>' +
         '<div id="wwRoomCodeRow" class="ww-mp-row" hidden><div id="wwRoomCode" class="ww-mp-code"></div><button type="button" id="wwCopyCode">' + language('Kopieren', 'Copy') + '</button></div>' +
@@ -90,20 +94,19 @@
         '<div id="wwMpStatus" class="ww-mp-status-text" role="status">' + language('Nicht verbunden', 'Not connected') + '</div>' +
       '</div>';
     right.insertBefore(panel, undo.nextSibling);
+    const flyout = panel.querySelector('.ww-mp-panel');
+    document.body.appendChild(flyout);
     const placePanel = () => {
       if (!panel.open) return;
-      const summaryRect = panel.querySelector('summary').getBoundingClientRect();
-      const box = panel.querySelector('.ww-mp-panel');
-      const width = box.getBoundingClientRect().width || Math.min(310, window.innerWidth - 16);
-      const height = box.getBoundingClientRect().height;
-      const left = Math.max(8, Math.min(summaryRect.right - width, window.innerWidth - width - 8));
-      const top = Math.max(8, Math.min(summaryRect.bottom + 7, window.innerHeight - height - 8));
-      box.style.left = left + 'px';
-      box.style.top = top + 'px';
+      flyout.hidden = false;
+      const height = flyout.getBoundingClientRect().height;
+      const top = Math.max(110, Math.min(Math.round(window.innerHeight * 0.32), window.innerHeight - height - 12));
+      flyout.style.top = top + 'px';
+      flyout.style.right = '14px';
     };
-    panel.addEventListener('toggle', placePanel);
+    panel.addEventListener('toggle', () => { flyout.hidden = !panel.open; placePanel(); });
+    document.getElementById('wwCloseMp').addEventListener('click', () => { panel.open = false; flyout.hidden = true; });
     window.addEventListener('resize', placePanel);
-    window.addEventListener('scroll', placePanel, true);
 
     document.getElementById('wwCreateRoom').addEventListener('click', createRoom);
     document.getElementById('wwJoinRoom').addEventListener('click', joinRoom);
