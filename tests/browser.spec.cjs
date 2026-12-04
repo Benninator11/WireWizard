@@ -190,3 +190,18 @@ test('Multiplayer flyout opens on the right side of the work area', async ({ pag
   await page.locator('#wwCloseMp').click();
   await expect(flyout).toBeHidden();
 });
+
+test('Multiplayer flyout is anchored inside the canvas workspace', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  for (const route of ['/wire.html', '/server.html']) {
+    await page.goto(route);
+    await page.locator('#wwMultiplayerPanel > summary').click();
+    const flyout = page.locator('#wwMultiplayerFlyout');
+    await expect(flyout).toBeVisible();
+    const box = await flyout.boundingBox();
+    const area = await page.locator('.canvas-shell').boundingBox();
+    expect(box.x).toBeGreaterThan(area.x + area.width * 0.55);
+    expect(box.x + box.width).toBeLessThanOrEqual(area.x + area.width);
+    expect(box.y).toBeGreaterThanOrEqual(area.y);
+  }
+});
